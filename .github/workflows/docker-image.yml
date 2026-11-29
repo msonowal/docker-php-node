@@ -278,7 +278,7 @@ jobs:
       - name: Install cosign
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
-          cosign-release: 3.1.5
+          cosign-release: 3.1.6
 
       # each registry's tags point at the digests pushed to that same registry;
       # verify the signatures with `cosign verify` (see README)
