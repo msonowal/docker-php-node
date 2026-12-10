@@ -62,6 +62,12 @@ run yarn --version
 run pnpm --version
 run gh --version
 run glab --version
+run mago --version
+# Pun is installed on PHP 8.3 and newer only
+case $php_version in
+    8.2) ! command -v pun > /dev/null || fail "pun is installed on PHP $php_version" ;;
+    *) run pun --version ;;
+esac
 run aws --version
 run mariadb --version
 run psql --version
