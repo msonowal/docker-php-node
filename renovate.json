@@ -29,7 +29,8 @@
       "enabled": false
     },
     {
-      "description": "GitHub release tags such as v2.103.2 map to the bare versions pinned in the Dockerfile",
+      "description": "GitHub release tags such as v2.103.2 map to the bare versions pinned in the Dockerfile. Only there: cosign-installer's cosign-release input needs the v",
+      "matchFileNames": ["Dockerfile"],
       "matchDatasources": ["github-releases"],
       "extractVersion": "^v(?<version>.+)$"
     },
