@@ -38,8 +38,9 @@ env:
   IMAGE_DESCRIPTION: PHP {0}, Node.js 24 LTS and Composer 2 on Alpine, with PHP QA tools, for CI and local dev
   CLOUD_IMAGE_DESCRIPTION: docker-php-node plus Docker, kubectl, Helm, OpenTofu, Terraform, gcloud and Firebase CLIs
   TEST_IMAGE: docker-php-node:test
+  # pulled through Google's Docker Hub mirror, like the build's images (see "Set up Docker Buildx")
   # renovate: datasource=docker depName=aquasec/trivy
-  TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+  TRIVY_IMAGE: mirror.gcr.io/aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
 
 jobs:
   lint:
@@ -123,8 +124,14 @@ jobs:
           labels: |
             org.opencontainers.image.description=${{ matrix.variant == 'cloud' && env.CLOUD_IMAGE_DESCRIPTION || format(env.IMAGE_DESCRIPTION, matrix.php) }}
 
+      # Pull Docker Hub images through Google's mirror, falling back to Docker Hub. On main the build is
+      # logged in to Docker Hub, and pulling directly there used up the account's hourly pull limit.
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        with:
+          buildkitd-config-inline: |
+            [registry."docker.io"]
+              mirrors = ["mirror.gcr.io"]
 
       - name: Login to DockerHub
         if: env.PUBLISH == 'true'

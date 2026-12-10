@@ -200,7 +200,7 @@ docker build --target cloud -t docker-php-node:cloud .
 docker run --rm -v "$PWD/tests:/tests:ro" docker-php-node:php83 sh /tests/smoke.sh 8.3
 ```
 
-CI builds every PHP version for `linux/amd64` and `linux/arm64`, each natively on its own GitHub-hosted runner, then merges them into multi-arch tags. See [`.github/workflows/docker-image.yml`](.github/workflows/docker-image.yml).
+CI builds every PHP version for `linux/amd64` and `linux/arm64`, each natively on its own GitHub-hosted runner, then merges them into multi-arch tags. It pulls Docker Hub images through Google's mirror, `mirror.gcr.io`, and falls back to Docker Hub, so builds don't use up the Docker Hub account's pull limit. See [`.github/workflows/docker-image.yml`](.github/workflows/docker-image.yml).
 
 Every run also does the following:
 - Lints the Dockerfile, workflow and scripts with hadolint, actionlint, zizmor and shellcheck.
