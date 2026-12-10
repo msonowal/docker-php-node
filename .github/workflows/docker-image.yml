@@ -31,7 +31,8 @@ env:
   DOCKERHUB_IMAGE: msonowal/docker-php-node
   GHCR_IMAGE: ghcr.io/${{ github.repository }}
   PUBLISH: ${{ github.ref == 'refs/heads/main' }}
-  # gets latest, edge, main, nightly and sha-<commit>, and the -cloud variant
+  # gets latest, edge, main, nightly and sha-<commit>, and the -cloud variant.
+  # 8.6 stays out of latest until pcov, redis and Xdebug build on it.
   LATEST_PHP: "8.5"
   # {0} is the PHP version
   IMAGE_DESCRIPTION: PHP {0}, Node.js 24 LTS and Composer 2 on Alpine, with PHP QA tools, for CI and local dev
@@ -84,16 +85,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ["8.2", "8.3", "8.4", "8.5"]
+        php: ["8.2", "8.3", "8.4", "8.5", "8.6"]
         variant: [base, cloud]
         arch: [amd64, arm64]
-        # -cloud is built for the newest PHP only
+        # -cloud is built for LATEST_PHP only
         exclude:
           - php: "8.2"
             variant: cloud
           - php: "8.3"
             variant: cloud
           - php: "8.4"
+            variant: cloud
+          - php: "8.6"
             variant: cloud
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     permissions:
@@ -216,7 +219,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ["8.2", "8.3", "8.4", "8.5"]
+        php: ["8.2", "8.3", "8.4", "8.5", "8.6"]
         variant: [base, cloud]
         exclude:
           - php: "8.2"
@@ -224,6 +227,8 @@ jobs:
           - php: "8.3"
             variant: cloud
           - php: "8.4"
+            variant: cloud
+          - php: "8.6"
             variant: cloud
     runs-on: ubuntu-latest
     permissions:
@@ -342,7 +347,7 @@ jobs:
           username: ${{ secrets.DOCKER_USER }}
           password: ${{ secrets.DOCKER_PASSWORD }}
           repository: ${{ env.DOCKERHUB_IMAGE }}
-          short-description: ${{ format(env.IMAGE_DESCRIPTION, '8.2–8.5') }}
+          short-description: ${{ format(env.IMAGE_DESCRIPTION, '8.2–8.6') }}
           enable-url-completion: true
 
   # GitHub disables scheduled workflows after 60 days without repository activity.
