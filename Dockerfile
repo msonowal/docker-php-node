@@ -107,7 +107,7 @@ RUN phpunit --version && \
 # Corepack provides yarn and pnpm at whatever version a project pins in package.json "packageManager".
 # Projects that pin nothing get Yarn 1, installed last so it stays the default.
 # renovate: datasource=npm depName=corepack
-ARG COREPACK_VERSION=0.36.0
+ARG COREPACK_VERSION=0.37.0
 # renovate: datasource=npm depName=@yarnpkg/cli-dist
 ARG YARN_BERRY_VERSION=4.19.0
 # renovate: datasource=npm depName=pnpm
