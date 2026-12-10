@@ -69,6 +69,15 @@ From a survey of PHP tools released between 2026-11-01 and 2026-12-11.
 
 - [x] Build PHP 8.6 (released 2026-11-19) as `php86`. On 2026-12-11, pcov and redis failed to compile against it and Xdebug's PECL release refused PHP above 8.5, so `php86` ships without those three, and without a coverage driver. `latest` and `-cloud` stay on 8.5.
 - [ ] Add pcov, redis and Xdebug to `php86` once they build: remove the version check in the Dockerfile's extension step and the `8.6` case in `tests/smoke.sh`. Then move `latest` and `-cloud` to 8.6.
+- [x] Add [Mago](https://github.com/carthage-software/mago), the Rust linter, formatter and static analyser: about 28 MB, copied from its official multi-arch image and kept up to date by Renovate.
+- [x] Add [Pun](https://github.com/shipfastlabs/pun) (format, lint, analyse and install, built on Mago's crates), at the user's request, on PHP 8.3 and newer: Pun refuses projects that allow PHP below 8.3.
+  - It's 90 MB unpacked, close to Rector's 104 MB, and in public beta since 2026-11-24, with missing Rector, PHP-CS-Fixer, PHPStan and Larastan rules.
+  - It has no container image, so the Dockerfile downloads its release and checks the release's SHA-256 file.
+  - Renovate automerges its patch updates but leaves minor ones for review, because 0.x minor releases can break.
+- Watch, not added yet:
+  - [Phast](https://github.com/phast-sh/phast) (Composer-compatible installer, 12 MB): beta. Its lock format may change before 1.0, and how it handles Composer plugins isn't documented.
+  - [turbocov](https://github.com/shipmonk-rnd/turbocov) (coverage extension, claims 30× less overhead than pcov): 0.1.x, built with PIE, can't load alongside pcov or Xdebug, and needs PHPUnit 13.3+ or a temporary mode where it registers itself as pcov. It supports PHP 8.6, so it could be the coverage driver for `php86` while pcov doesn't build.
+- Not planned: riff, phpm, libretto and bougie (Composer rewrites that are too early, or lack an arm64 musl build), and language servers.
 
 ## Later: optional variant tags
 

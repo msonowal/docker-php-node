@@ -103,6 +103,10 @@ jobs:
 | [Laravel installer](https://laravel.com/docs/installation) | `laravel` |
 | [Laravel Cloud CLI](https://github.com/laravel/cloud-cli) (PHP 8.4 and newer) | `cloud` |
 
+**Rust tools**, each a single static binary:
+- [Mago](https://mago.carthage.software) (`mago`): a PHP linter, formatter and static analyser. Every tag has the same version.
+- [Pun](https://punphp.com) (`pun`, PHP 8.3 and newer): formats, lints and analyses code the way Pint, PHP-CS-Fixer, Rector and PHPStan do, configured by one `pun.toml`. `pun migrate` converts those tools' configs. It's in beta and doesn't have every rule of those tools yet.
+
 **Also:** AWS CLI v2, [GitHub CLI](https://cli.github.com) (`gh`), [GitLab CLI](https://gitlab.com/gitlab-org/cli) (`glab`), MariaDB / MySQL client, PostgreSQL 18 client, git, openssh-client, curl, bash, jq, [yq](https://github.com/mikefarah/yq), envsubst, rsync, make, patch, zstd, tzdata, zip / unzip
 
 **Code coverage** uses `pcov`. Xdebug is installed but not loaded. Turn it on for a single command with `php -dzend_extension=xdebug`, or for a whole job (as root) with:
@@ -205,4 +209,4 @@ Every run also does the following:
 
 Pull requests build and test every image without publishing anything. Images are published only from `main`.
 
-Renovate keeps the pinned versions up to date. It merges minor and patch updates once CI passes, and leaves major updates for review. Planned work is in [`docs/ROADMAP.md`](docs/ROADMAP.md).
+Renovate keeps the pinned versions up to date. It merges minor and patch updates once CI passes. Major updates wait for review, and so do Pun's minor updates while Pun is in beta. Planned work is in [`docs/ROADMAP.md`](docs/ROADMAP.md).

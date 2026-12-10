@@ -43,6 +43,12 @@
       "description": "Merge non-major updates once CI passes, since it builds and smoke-tests every image; major updates wait for review",
       "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
       "automerge": true
+    },
+    {
+      "description": "Pun is in beta: its 0.x minor releases can break, so they wait for review; patch releases still automerge",
+      "matchPackageNames": ["shipfastlabs/pun"],
+      "matchUpdateTypes": ["minor"],
+      "automerge": false
     }
   ]
 }

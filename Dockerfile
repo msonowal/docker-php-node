@@ -149,6 +149,9 @@ RUN echo "add aws cli" && \
 # GitHub and GitLab CLIs, for releases and API calls from CI jobs
 COPY --from=registry.gitlab.com/gitlab-org/cli:v1.124.0 /usr/bin/glab /usr/local/bin/glab
 
+# Mago, a PHP linter, formatter and static analyser written in Rust: one static binary that doesn't depend on the PHP version
+COPY --from=ghcr.io/carthage-software/mago:1.65.1 /usr/local/bin/mago /usr/local/bin/mago
+
 ARG TARGETARCH
 # renovate: datasource=github-releases depName=cli/cli
 ARG GH_VERSION=2.106.1
@@ -163,10 +166,33 @@ RUN cd /tmp && \
     rm -rf /tmp/* && \
     gh --version && \
     glab --version && \
+    mago --version && \
     bash --version && \
     envsubst --version && \
     yq --version && \
     zstd --version
+
+# Pun formats, lints and analyses PHP code (like Pint, PHP-CS-Fixer, Rector and PHPStan) in one Rust binary.
+# It refuses projects that allow PHP below 8.3, so php82 doesn't get it.
+# It's in beta, so Renovate leaves its minor (0.x) updates for review.
+# renovate: datasource=github-releases depName=shipfastlabs/pun
+ARG PUN_VERSION=0.4.8
+# hadolint ignore=DL3003
+RUN if php -r 'exit(PHP_VERSION_ID >= 80300 ? 0 : 1);'; then \
+        if [ "$TARGETARCH" = arm64 ]; then arch=aarch64; else arch=x86_64; fi && \
+        asset="punphp-${arch}-unknown-linux-musl" && \
+        cd /tmp && \
+        curl -fsSLO "https://github.com/shipfastlabs/pun/releases/download/v${PUN_VERSION}/${asset}.tar.gz" && \
+        curl -fsSLO "https://github.com/shipfastlabs/pun/releases/download/v${PUN_VERSION}/${asset}.tar.gz.sha256" && \
+        printf '%s  %s\n' "$(cut -d ' ' -f 1 "${asset}.tar.gz.sha256")" "${asset}.tar.gz" > pun.sha256 && \
+        sha256sum -c pun.sha256 && \
+        tar -xzf "${asset}.tar.gz" && \
+        mv "${asset}/pun" /usr/local/bin/pun && \
+        mkdir -p /usr/local/share/licenses/pun && \
+        mv "${asset}/LICENSE" "${asset}/THIRD_PARTY_NOTICES.md" "${asset}/THIRD_PARTY_LICENSES.md" /usr/local/share/licenses/pun/ && \
+        rm -rf /tmp/* && \
+        pun --version; \
+    fi
 
 CMD ["php", "-a"]
 
