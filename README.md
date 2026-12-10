@@ -6,7 +6,7 @@
   <a href="https://github.com/msonowal/docker-php-node/actions/workflows/docker-image.yml"><img src="https://github.com/msonowal/docker-php-node/actions/workflows/docker-image.yml/badge.svg?branch=main" alt="Build status"></a>
   <a href="https://hub.docker.com/r/msonowal/docker-php-node"><img src="https://img.shields.io/docker/pulls/msonowal/docker-php-node?logo=docker&logoColor=white" alt="Docker pulls"></a>
   <a href="https://hub.docker.com/r/msonowal/docker-php-node/tags"><img src="https://img.shields.io/docker/image-size/msonowal/docker-php-node/latest?arch=amd64&logo=docker&logoColor=white&label=image%20size" alt="Image size"></a>
-  <img src="https://img.shields.io/badge/PHP-8.2%20%7C%208.3%20%7C%208.4%20%7C%208.5-777BB4?logo=php&logoColor=white" alt="PHP 8.2, 8.3, 8.4, 8.5">
+  <img src="https://img.shields.io/badge/PHP-8.2%20%7C%208.3%20%7C%208.4%20%7C%208.5%20%7C%208.6-777BB4?logo=php&logoColor=white" alt="PHP 8.2, 8.3, 8.4, 8.5, 8.6">
   <img src="https://img.shields.io/badge/Node.js-24%20LTS-5FA04E?logo=nodedotjs&logoColor=white" alt="Node.js 24 LTS">
   <img src="https://img.shields.io/badge/platform-amd64%20%7C%20arm64-1D63ED" alt="Platforms: amd64, arm64">
   <a href="https://github.com/msonowal/docker-php-node/pkgs/container/docker-php-node"><img src="https://img.shields.io/badge/ghcr.io-available-24292f?logo=github" alt="Available on GHCR"></a>
@@ -59,6 +59,7 @@ jobs:
 
 | Tag | PHP | Upstream PHP status |
 | --- | --- | --- |
+| `php86` | 8.6 | Active support. No pcov, redis or Xdebug yet (see [PHP 8.6](#php-86)) |
 | `php85`, `latest`, `edge`, `main` | 8.5 | Active support |
 | `php85-cloud`, `latest-cloud` | 8.5 | Same, plus deploy and infrastructure CLIs (see [Cloud tags](#cloud-tags)) |
 | `php84` | 8.4 | Active support |
@@ -68,13 +69,13 @@ jobs:
 | `php8`, `php80` | 8.0 | End of life, image no longer rebuilt |
 | `php74`, `php73`, `php72`, `php71` | 7.x | End of life, image no longer rebuilt |
 
-`php82` to `php85` are all built from `main` and rebuilt every week, to pick up base image and package security fixes. `nightly` and `nightly-cloud` point at the latest weekly build of `php85`. Pin a `phpXY` tag in CI rather than `latest`, so a new PHP release doesn't change your build without warning.
+`php82` to `php86` are all built from `main` and rebuilt every week, to pick up base image and package security fixes. `nightly` and `nightly-cloud` point at the latest weekly build of `php85`. Pin a `phpXY` tag in CI rather than `latest`, so a new PHP release doesn't change your build without warning.
 
 `php85` builds are also tagged `sha-<commit>`. Browse all tags on [Docker Hub](https://hub.docker.com/r/msonowal/docker-php-node/tags) or [GHCR](https://github.com/msonowal/docker-php-node/pkgs/container/docker-php-node).
 
 ## What's included
 
-`php82` to `php85` all ship this set. Each Composer tool is the newest release that supports the tag's PHP version. The frozen `php81` and older tags still ship Yarn 1 without Corepack, the original `phpcpd` and `local-php-security-checker`, and no Xdebug or PostgreSQL support.
+`php82` to `php86` all ship this set, except that `php86` doesn't have pcov, redis or Xdebug yet. Each Composer tool is the newest release that supports the tag's PHP version. The frozen `php81` and older tags still ship Yarn 1 without Corepack, the original `phpcpd` and `local-php-security-checker`, and no Xdebug or PostgreSQL support.
 
 **PHP** with the development `php.ini`, plus these extensions on top of the official image's defaults:
 `bcmath` `exif` `gd` `gmp` `intl` `mongodb` `opcache` `pcntl` `pcov` `pdo_mysql` `pdo_pgsql` `pgsql` `redis` `sockets` `zip`, and Xdebug (installed, off by default)
@@ -111,6 +112,10 @@ echo "zend_extension=xdebug" > "$PHP_INI_DIR/conf.d/xdebug.ini"
 ```
 
 **`security-checker`** now runs `composer audit --locked`, because [local-php-security-checker](https://github.com/fabpot/local-php-security-checker) is archived. It still accepts the old `--path`, `--format=json`, `--no-dev` and `--disable-exit-code` options, and exits non-zero when `composer.lock` has a package with a known advisory.
+
+### PHP 8.6
+
+The official PHP 8.6 image no longer includes `mbstring`, so `php86` installs it, like the other extensions. `php86` ships without pcov, redis and Xdebug, because none of them build on PHP 8.6 yet: pcov and redis fail to compile, and Xdebug's PECL release refuses PHP above 8.5. So `php86` has no coverage driver; run PHPUnit there without `--coverage-*`, and keep coverage jobs on `php85`. They'll be added once they build, and `latest` stays on 8.5 until then.
 
 ## Yarn and pnpm
 
@@ -168,7 +173,7 @@ npx osls deploy
 
 ## Verifying images
 
-Every tag built from `main` (`php82` to `php85`, `latest` and the `-cloud` tags) is signed with [cosign](https://github.com/sigstore/cosign) keyless signing, and carry SBOM and SLSA provenance attestations.
+Every tag built from `main` (`php82` to `php86`, `latest` and the `-cloud` tags) is signed with [cosign](https://github.com/sigstore/cosign) keyless signing, and carry SBOM and SLSA provenance attestations.
 
 ```bash
 cosign verify ghcr.io/msonowal/docker-php-node:php85 \

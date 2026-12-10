@@ -19,12 +19,20 @@ run() {
 actual=$(php -r 'echo PHP_MAJOR_VERSION, ".", PHP_MINOR_VERSION;')
 [ "$actual" = "$php_version" ] || fail "expected PHP $php_version, got $actual"
 
+# pcov, redis and Xdebug don't build on PHP 8.6 yet
+case $php_version in
+    8.6) all_extensions=false ;;
+    *) all_extensions=true ;;
+esac
+
 modules=$(php -m)
-for ext in bcmath exif gd gmp intl mongodb pcntl pcov pdo_mysql pdo_pgsql pgsql redis sockets zip 'Zend OPcache'; do
+extensions="bcmath exif gd gmp intl mbstring mongodb pcntl pdo_mysql pdo_pgsql pgsql sockets zip"
+[ "$all_extensions" = false ] || extensions="$extensions pcov redis"
+for ext in $extensions 'Zend OPcache'; do
     printf '%s\n' "$modules" | grep -qixF "$ext" || fail "extension $ext is not loaded"
 done
 php -r 'exit(extension_loaded("xdebug") ? 1 : 0);' || fail "xdebug is loaded by default"
-run php -dzend_extension=xdebug -r 'exit(extension_loaded("xdebug") ? 0 : 1);'
+[ "$all_extensions" = false ] || run php -dzend_extension=xdebug -r 'exit(extension_loaded("xdebug") ? 0 : 1);'
 
 run composer --version
 run composer normalize --help
@@ -76,18 +84,23 @@ if [ "$variant" = cloud ]; then
     run firebase --version
 fi
 
-# A small project: install from Packagist, run its tests with pcov coverage, install from npm
+# A small project: install from Packagist, run its tests (with pcov coverage where pcov is installed), install from npm
 cp -R /tests/fixture /tmp/fixture
 cd /tmp/fixture
 run composer install --no-interaction --no-progress
-report=$(phpunit --bootstrap vendor/autoload.php --coverage-filter src --coverage-text tests) || {
-    printf '%s\n' "$report"
-    fail "phpunit"
-}
-printf '%s\n' "$report" | grep -q 'Lines:' || {
-    printf '%s\n' "$report"
-    fail "phpunit printed no coverage report"
-}
+if [ "$all_extensions" = true ]; then
+    report=$(phpunit --bootstrap vendor/autoload.php --coverage-filter src --coverage-text tests) || {
+        printf '%s\n' "$report"
+        fail "phpunit"
+    }
+    printf '%s\n' "$report" | grep -q 'Lines:' || {
+        printf '%s\n' "$report"
+        fail "phpunit printed no coverage report"
+    }
+else
+    # no coverage driver
+    run phpunit --bootstrap vendor/autoload.php tests
+fi
 run npm ci --no-audit --no-fund
 run node -e 'require("picocolors")'
 

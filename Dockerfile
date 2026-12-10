@@ -17,11 +17,15 @@ COPY --from=composer:2.11.3 /usr/bin/composer /usr/local/bin/composer
 # without waiting for the official PHP image to be rebuilt.
 # Xdebug is installed but not loaded, so pcov stays the coverage driver.
 # Turn it on with `php -dzend_extension=xdebug`, or an ini file containing `zend_extension=xdebug`.
-RUN apk upgrade --no-cache \
+# pcov, redis and Xdebug don't build on PHP 8.6 yet, so php86 ships without them.
+# mbstring is built into the official image up to 8.5; from 8.6 it has to be installed.
+# hadolint ignore=SC2086
+RUN extensions="bcmath pcntl zip opcache mbstring pdo_mysql pdo_pgsql pgsql sockets gmp gd exif mongodb intl" \
+    && if php -r 'exit(PHP_VERSION_ID < 80600 ? 0 : 1);'; then extensions="$extensions redis pcov xdebug"; fi \
+    && apk upgrade --no-cache \
     && php -m \
-    && install-php-extensions \
-    bcmath pcntl zip opcache pdo_mysql pdo_pgsql pgsql sockets gmp gd exif redis mongodb intl pcov xdebug \
-    && rm "$PHP_INI_DIR/conf.d/docker-php-ext-xdebug.ini" \
+    && install-php-extensions $extensions \
+    && rm -f "$PHP_INI_DIR/conf.d/docker-php-ext-xdebug.ini" \
     && apk add --no-cache \
     git \
     openssh-client \
@@ -94,8 +98,11 @@ RUN phpunit --version && \
     vapor --version && \
     laravel --version && \
     { [ ! -e /usr/local/bin/cloud ] || cloud --version; } && \
-    php -r 'exit(extension_loaded("pcov") && !extension_loaded("xdebug") ? 0 : 1);' && \
-    php -dzend_extension=xdebug -r 'exit(extension_loaded("xdebug") ? 0 : 1);'
+    php -r 'exit(extension_loaded("xdebug") ? 1 : 0);' && \
+    if php -r 'exit(PHP_VERSION_ID < 80600 ? 0 : 1);'; then \
+        php -r 'exit(extension_loaded("pcov") ? 0 : 1);' && \
+        php -dzend_extension=xdebug -r 'exit(extension_loaded("xdebug") ? 0 : 1);'; \
+    fi
 
 # Corepack provides yarn and pnpm at whatever version a project pins in package.json "packageManager".
 # Projects that pin nothing get Yarn 1, installed last so it stays the default.

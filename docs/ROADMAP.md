@@ -63,6 +63,13 @@ Planned improvements to the image and its build, from research done in October 2
 - [x] `apk upgrade` the base image's packages in every build, so the weekly rebuild picks up Alpine security fixes without waiting for the official PHP image. The first case was `curl` 8.22.0 in October 2026.
 - [ ] Drop `8.2` from the matrix when its security support ends on 2026-12-31. The `php82` tag stays, frozen.
 
+## December 2026: PHP 8.6 and Rust tooling
+
+From a survey of PHP tools released between 2026-11-01 and 2026-12-11.
+
+- [x] Build PHP 8.6 (released 2026-11-19) as `php86`. On 2026-12-11, pcov and redis failed to compile against it and Xdebug's PECL release refused PHP above 8.5, so `php86` ships without those three, and without a coverage driver. `latest` and `-cloud` stay on 8.5.
+- [ ] Add pcov, redis and Xdebug to `php86` once they build: remove the version check in the Dockerfile's extension step and the `8.6` case in `tests/smoke.sh`. Then move `latest` and `-cloud` to 8.6.
+
 ## Later: optional variant tags
 
 - `-browsers`: Chromium and chromedriver for Laravel Dusk, about +650 MB. Pest 4 browser tests need Playwright, which supports only Debian and Ubuntu, so that would need a Debian-based variant.
