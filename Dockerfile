@@ -176,7 +176,7 @@ RUN cd /tmp && \
 # It refuses projects that allow PHP below 8.3, so php82 doesn't get it.
 # It's in beta, so Renovate leaves its minor (0.x) updates for review.
 # renovate: datasource=github-releases depName=shipfastlabs/pun
-ARG PUN_VERSION=0.4.11
+ARG PUN_VERSION=0.4.12
 # hadolint ignore=DL3003
 RUN if php -r 'exit(PHP_VERSION_ID >= 80300 ? 0 : 1);'; then \
         if [ "$TARGETARCH" = arm64 ]; then arch=aarch64; else arch=x86_64; fi && \
