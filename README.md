@@ -100,6 +100,7 @@ jobs:
 | `composer audit` | `security-checker` (see below) |
 | [Laravel Envoy](https://laravel.com/docs/envoy) | `envoy` |
 | [Laravel Vapor CLI](https://docs.vapor.build) | `vapor` |
+| [Deployer](https://deployer.org) | `dep` |
 | [Laravel installer](https://laravel.com/docs/installation) | `laravel` |
 | [Laravel Cloud CLI](https://github.com/laravel/cloud-cli) (PHP 8.4 and newer) | `cloud` |
 

@@ -69,6 +69,7 @@ RUN set -eu; \
     tool composer-require-checker maglnet/composer-require-checker composer-require-checker; \
     tool envoy laravel/envoy envoy; \
     tool vapor laravel/vapor-cli vapor; \
+    tool deployer deployer/deployer dep; \
     tool laravel laravel/installer laravel; \
     # the Cloud CLI's bundled dependencies need PHP 8.4, although its composer.json allows 8.3
     if php -r 'exit(PHP_VERSION_ID >= 80400 ? 0 : 1);'; then tool cloud laravel/cloud-cli cloud; fi; \
@@ -96,6 +97,7 @@ RUN phpunit --version && \
     security-checker --help > /dev/null && \
     envoy -v && \
     vapor --version && \
+    dep --version && \
     laravel --version && \
     { [ ! -e /usr/local/bin/cloud ] || cloud --version; } && \
     php -r 'exit(extension_loaded("xdebug") ? 1 : 0);' && \
