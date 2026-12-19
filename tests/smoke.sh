@@ -50,6 +50,7 @@ run composer-require-checker --version
 run security-checker --help
 run envoy -v
 run vapor --version
+run dep --version
 run laravel --version
 # the Laravel Cloud CLI is installed on PHP 8.4 and newer only
 case $php_version in

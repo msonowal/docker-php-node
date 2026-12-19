@@ -79,6 +79,10 @@ From a survey of PHP tools released between 2026-11-01 and 2026-12-11.
   - [turbocov](https://github.com/shipmonk-rnd/turbocov) (coverage extension, claims 30× less overhead than pcov): 0.1.x, built with PIE, can't load alongside pcov or Xdebug, and needs PHPUnit 13.3+ or a temporary mode where it registers itself as pcov. It supports PHP 8.6, so it could be the coverage driver for `php86` while pcov doesn't build.
 - Not planned: riff, phpm, libretto and bougie (Composer rewrites that are too early, or lack an arm64 musl build), and language servers.
 
+## December 2026: Deployer
+
+- [x] Add [Deployer](https://deployer.org) (`dep`), at the user's request: a PHP deployment tool (about 4 MB), installed as its own Composer project under `/opt/tools`, the way Envoy and Vapor are. It isn't pinned, so Composer picks the newest release each tag's PHP version supports — Deployer 8 needs PHP 8.3+, so `php82` falls back to the newest Deployer 7, as it does for other tools (e.g. PHPUnit 11).
+
 ## Later: optional variant tags
 
 - `-browsers`: Chromium and chromedriver for Laravel Dusk, about +650 MB. Pest 4 browser tests need Playwright, which supports only Debian and Ubuntu, so that would need a Debian-based variant.
