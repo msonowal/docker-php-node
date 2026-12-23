@@ -154,7 +154,7 @@ COPY --from=ghcr.io/carthage-software/mago:1.65.1 /usr/local/bin/mago /usr/local
 
 ARG TARGETARCH
 # renovate: datasource=github-releases depName=cli/cli
-ARG GH_VERSION=2.107.0
+ARG GH_VERSION=2.108.0
 # hadolint ignore=DL3003
 RUN cd /tmp && \
     curl -fsSLO "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_${TARGETARCH}.tar.gz" && \
